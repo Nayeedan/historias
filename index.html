@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis historias">
+<title>Mis historias</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD1klEQVR4Xu3dzW0bSRSF0fbAAXhhOIJJxjHN2jFNMg5mFgQIgyNS/fqH71b1OWtDJpsfbzUlQ/7y/duPBT7yl8vCM+JAHNRZDiwHdZYDy0Gd5cByUGc5sBzUWQ4sB3WWA8tBneXAclBnObAc1FkOLAd1lgPLQZ3lwHJQZzmwHNRZDiwHdZYDy0Gd5cByUGc5sBzUWQ4sB3WWA8uxLL9//RRCydfSnx7RvYm///l3xMffaNo4HnZCGRvMFseHZ4cytpknjg+zWBZlbDdDHM+yYKfhP8q+LsOBssfAy/HpYChjp1GX49My2G+85ViZhdnYb7DlUMY7jRTHyjI4yjBxrC/DgXKUAe451mfBsdKXQxmNouPYUIYz5UDRcdArNw6z0S40jg1lcLjEOJQRIi4OZeSIi2Mzn1MOlxWH2YgSFIcy0gTFQZqUOMxGoIg49pfhbvQMEXGQqT+O/bPBSfrjIFZzHGYjWXMcJBMHT3XG4UwJ1xkH4cRB3rHiTMlnOchbDvL1LMfhZ8rhX5BlaYqDIfQsB0MQB25IqWtYjpNuHk/6slfWEAejEAfuOaibajncdhxrqjg41mxxGI8DzRYHBxIHV/q04mQ5iuXgSsvhfwk9yrTL4XDZb9o42G/mOIzHTg1xvPMXrehjj4Y4GMX8cRiPzeaPwyfbzS4Rhz626Ynjnfekd86Xqp44uuij5FpxOF9K2uJoOVlu7MdKbXH00scaF43DfqzRGUfjyeJ8WaMzjgS/f/10xDxz9ThMyAvNcbSfLHeBE9I+ac1xpGl/Pf6Mtf3ifPn+7Uf7g8h5Se4aJ+1+NRofw83X9jIyvf8VCnyHRCxH/ncdTn0Tf5jFqX/jSilx5Pdx7InzeicSynCsbPHwuq58IQNPjU8FLcdA43GqlbW9QdZH2Zzr0iXqCmTFQZS4OKLeOm+W9tzj4liWuGv0Hmll5P5i/MArdarM55u4HDeZ1+sMsc80Nw7aRccR+5Y6UPJzjI5j+sMluYxlCfsO6Qsjfvv5hfAsbtKX426Iq7nSKM9lmDimOWJGKWOk5Zjj8+1AZYx0z/FguFuQsbIY7J7jwVjXeqxHe5f17zk2CJ+QQbMYezmG+BQzdBkD33P8X9SEjJ7FzfDHStqN6hxZzBnH3ZuHZKYm5rkh/dSplUzZxIXiOGNL5m7iinHsuTu5SA0PZrsh5UAj/eCNNxMHT4kDcVBnObAc1FkOLAd1lgPLQZ3lwHJQZzmwHNRZDiwHdZYDy0Gd5cByUGc5sBzUWQ4sB3WWA8tBneXAclBnObAc1FkOLAd1lgPLQZ3lwHJQ9x8KBtUev5QWCgAAAABJRU5ErkJggg==">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e0e11;color:#eee;font:16px/1.55 -apple-system,system-ui,sans-serif;height:100dvh;overflow:hidden}
+.screen{display:none;flex-direction:column;height:100dvh;position:relative}
+.screen.on{display:flex}
+header{display:flex;gap:10px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:#0009}
+header h1{flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{background:#26262d;color:#eee;border:0;border-radius:20px;padding:9px 14px;font-size:15px}
+button.main{background:#e8895a;color:#111;font-weight:600}
+button:disabled{opacity:.4}
+.scroll{flex:1;overflow-y:auto;padding:14px}
+.card{background:#1a1a20;border-radius:14px;padding:14px;margin-bottom:10px}
+label{display:block;font-size:13px;color:#aaa;margin:12px 0 4px}
+input,textarea{width:100%;background:#1a1a20;color:#eee;border:1px solid #333;border-radius:10px;padding:10px;font:16px inherit;font-family:inherit}
+textarea{resize:vertical}
+#bg{position:absolute;inset:0;background:center/cover;opacity:.3;pointer-events:none}
+#chat header,#msgs,#bar,#tools{position:relative}
+.msg{background:#000a;border-radius:14px;padding:12px 14px;margin-bottom:12px;white-space:pre-wrap;color:#bbb;overflow-wrap:anywhere}
+.msg.me{background:#e8895add;color:#111;margin-left:40px}
+.msg em{color:#999}.msg b{color:#fff;font-weight:600}
+.msg.me em,.msg.me b{color:#111}
+#tools{display:flex;gap:8px;padding:0 12px 8px;overflow-x:auto;flex-shrink:0}
+#tools button{white-space:nowrap}
+#bar{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
+#input{height:46px;resize:none;border-radius:23px;padding:11px 16px}
+
+:root{--ac:#f0955f}
+body{background:radial-gradient(circle at 50% -10%,#2a1a22,#0c0b0e 60%)}
+header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#0c0b0e99}
+header h1{font-weight:700}
+button.main{background:linear-gradient(135deg,#f7ae73,#e5724f)}
+.card{border:1px solid #ffffff12}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+#list>.card{grid-column:1/-1}
+.tile{height:230px;border-radius:18px;background:linear-gradient(160deg,#3b2530,#17141b) center/cover;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border:1px solid #ffffff18}
+.tile div{padding:36px 10px 10px;background:linear-gradient(transparent,#000e)}
+.tile small{display:block;color:#bbb;font-size:12px;line-height:1.3;max-height:2.6em;overflow:hidden}
+.tags span{display:inline-block;font-size:11px;border:1px solid #ffffff40;border-radius:10px;padding:0 7px;margin:5px 4px 0 0}
+#av{width:38px;height:38px;border-radius:50%;background:#3b2530 center/cover;flex-shrink:0}
+#bg{opacity:.45}
+.msg{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:#0b0a0dc4;border:1px solid #ffffff10;line-height:1.65}
+.msg.me{background:linear-gradient(135deg,#f7ae73,#e5724f);border-radius:18px 18px 4px 18px}
+label{color:var(--ac);font-weight:600}
+select{width:100%;background:#1a1a20;color:#eee;border:1px solid #333;border-radius:10px;padding:10px;font-size:16px}
+#ideas{position:relative;padding:0 12px}
+#ideas button{display:block;width:100%;text-align:left;margin-bottom:6px;border:1px solid var(--ac)}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="home">
+  <header><h1>Mis historias</h1><button onclick="openSettings()">Ajustes</button><button class="main" onclick="openEdit()">+ Nueva</button></header>
+  <div class="scroll" id="list"></div>
+</section>
+
+<section class="screen" id="settings">
+  <header><button onclick="home()">‹</button><h1>Ajustes</h1><button class="main" onclick="saveSettings()">Guardar</button></header>
+  <div class="scroll">
+    <label>Tu clave de Google AI Studio (se guarda solo en este equipo)</label><input id="key" type="password" autocomplete="off">
+    <label>Modelo</label><input id="model" autocomplete="off" autocapitalize="off">
+    <label>Largo de las respuestas</label><select id="len"><option value="1 o 2 párrafos cortos">Cortas</option><option value="2 a 4 párrafos">Medias</option><option value="5 a 7 párrafos con mucho detalle">Largas</option></select>
+    <label>Tu nombre en las historias</label><input id="uname">
+    <label>Cómo es tu personaje</label><textarea id="udesc" rows="4"></textarea>
+    <label>Copia de seguridad</label>
+    <button onclick="backup()">Descargar</button> <button onclick="$('restore').click()">Restaurar</button>
+    <input id="restore" type="file" accept=".json" hidden onchange="restoreFile(this)">
+  </div>
+</section>
+
+<section class="screen" id="edit">
+  <header><button onclick="cur?openChat(cur.id):home()">‹</button><h1>Personaje</h1><button class="main" onclick="saveStory()">Guardar</button></header>
+  <div class="scroll">
+    <label>Nombre del personaje</label><input id="cname">
+    <label>Presentación</label><textarea id="cscene" rows="3" placeholder="Quién es y qué hay entre ustedes"></textarea>
+    <label>Escena de apertura</label><textarea id="cfirst" rows="6" placeholder="El primer mensaje de la historia"></textarea>
+    <label>Detalles del personaje</label><textarea id="cdesc" rows="8" placeholder="Edad, apariencia, personalidad, forma de hablar, otros personajes. {{user}} = tu nombre"></textarea>
+    <label>Etiquetas (separadas por comas)</label><input id="ctags" placeholder="Protector, Amor prohibido">
+    <label>Imagen de fondo (opcional)</label><input id="cimg" type="file" accept="image/*">
+    <label>Memoria de la historia (se llena sola, puedes corregirla)</label><textarea id="cmem" rows="6"></textarea>
+    <p style="margin-top:16px"><button id="del" onclick="removeStory()">Borrar esta historia</button></p>
+  </div>
+</section>
+
+<section class="screen" id="chat">
+  <div id="bg"></div>
+  <header><button onclick="home()">‹</button><div id="av"></div><h1 id="title"></h1><button onclick="restart()" aria-label="Reiniciar">⟲</button><button onclick="openEdit(cur)">Editar</button></header>
+  <div class="scroll" id="msgs"></div>
+  <div id="ideas"></div>
+  <div id="tools"><button onclick="ideas()">💡 Ideas</button><button onclick="go()">⏩ Continuar</button><button onclick="regen()">↻ Otra</button><button onclick="swap()">⇄ Ver anterior</button><button onclick="twist()">🎬 Dirigir</button><button onclick="undo()">⌫ Borrar</button></div>
+  <div id="bar"><textarea id="input" placeholder="Di algo..."></textarea><button class="main" id="send" onclick="send()">➤</button></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEF={key:'',model:'gemini-3.5-flash-lite',len:'2 a 4 párrafos',uname:'',udesc:'',stories:[]};
+let db=Object.assign({},DEF,JSON.parse(localStorage.getItem('historias')||'{}'));
+let cur=null,busy=false;
+const save=()=>{try{localStorage.setItem('historias',JSON.stringify(db))}catch(e){alert('No hay espacio para guardar. Borra historias o imágenes.')}};
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fill=(t,s)=>(t||'').replace(/\{\{user\}\}/gi,db.uname||'tú').replace(/\{\{char\}\}/gi,s.name);
+const fmt=t=>esc(t).replace(/\*+([^*]+)\*+/g,'<em>$1</em>').replace(/(«[^»]*»|“[^”]*”|"[^"\n]*")/g,'<b>$1</b>');
+
+function home(){
+  cur=null;show('home');
+  $('list').innerHTML=db.stories.length?'':'<div class="card">Primero pon tu clave en <b>Ajustes</b>. Luego toca <b>+ Nueva</b> y crea tu personaje.</div>';
+  db.stories.forEach(s=>{const d=document.createElement('div');d.className='tile';if(s.img)d.style.backgroundImage=`url(${s.img})`;
+    const tags=(s.tags||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('');
+    d.innerHTML=`<div><b>${esc(s.name)}</b><small>${esc(fill(s.scene,s))}</small><p class="tags">${tags}</p></div>`;d.onclick=()=>openChat(s.id);$('list').appendChild(d)});
+}
+function openSettings(){['key','model','len','uname','udesc'].forEach(k=>$(k).value=db[k]);show('settings')}
+function saveSettings(){['key','model','len','uname','udesc'].forEach(k=>db[k]=$(k).value.trim());db.model=db.model||DEF.model;save();home()}
+
+function openEdit(s){
+  cur=s||null;
+  $('cname').value=s?.name||'';$('cdesc').value=s?.desc||'';$('cscene').value=s?.scene||'';
+  $('cfirst').value=s?.first||'';$('cmem').value=s?.memory||'';$('ctags').value=s?.tags||'';$('cimg').value='';
+  $('del').hidden=!s;show('edit');
+}
+function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(i.src)};i.onerror=no;i.src=URL.createObjectURL(file)})}
+async function saveStory(){
+  const name=$('cname').value.trim();if(!name)return alert('Ponle un nombre al personaje');
+  const s=cur||{id:Date.now(),msgs:[],done:0};
+  Object.assign(s,{name,desc:$('cdesc').value,scene:$('cscene').value,first:$('cfirst').value,tags:$('ctags').value,memory:$('cmem').value});
+  const f=$('cimg').files[0];if(f)s.img=await shrink(f);
+  if(!cur){if(s.first.trim())s.msgs.push({r:'model',t:fill(s.first.trim(),s)});db.stories.unshift(s)}
+  save();openChat(s.id);
+}
+function removeStory(){if(confirm('¿Borrar la historia completa?')){db.stories=db.stories.filter(s=>s!==cur);save();home()}}
+
+function openChat(id){
+  cur=db.stories.find(s=>s.id===id);$('title').textContent=cur.name;
+  $('bg').style.backgroundImage=cur.img?`url(${cur.img})`:'none';
+  $('av').style.backgroundImage=$('bg').style.backgroundImage;$('ideas').innerHTML='';
+  show('chat');render();
+}
+function render(){
+  $('msgs').innerHTML=cur.msgs.map(m=>`<div class="msg ${m.r==='user'?'me':''}">${fmt(m.t)}</div>`).join('')+(busy?'<div class="msg">Escribiendo…</div>':'');
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+}
+
+async function ask(system,contents){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(db.model)}:generateContent`,{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':db.key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents})});
+  const j=await r.json();
+  if(!r.ok)throw new Error(r.status===429?'Llegaste al límite gratis. Espera un minuto (o hasta mañana).':j.error?.message||'Error '+r.status);
+  const t=j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+  if(!t)throw new Error('El filtro de Google cortó la respuesta. Cambia un poco tu mensaje.');
+  return t;
+}
+
+// Resume los mensajes antiguos para no olvidar la trama
+async function remember(s){
+  if(s.msgs.length-s.done<40)return;
+  const end=s.msgs.length-20;
+  const text=s.msgs.slice(s.done,end).map(m=>(m.r==='user'?'Usuaria: ':s.name+': ')+m.t).join('\n');
+  try{s.memory=await ask('Actualiza el resumen de una historia de ficción. Conserva hechos, relaciones, lugares, promesas y asuntos pendientes. Máximo 400 palabras. En español.',[{role:'user',parts:[{text:`Resumen anterior:\n${s.memory||'(ninguno)'}\n\nNuevo:\n${text}`}]}]);s.done=end;save()}catch(e){}
+}
+
+async function go(){
+  if(busy)return false;
+  if(!db.key){alert('Primero pon tu clave en Ajustes');return false}
+  const s=cur;$('ideas').innerHTML='';busy=true;$('send').disabled=true;render();
+  await remember(s);
+  const system=`Eres el narrador de una historia interactiva de ficción en español. Interpretas a ${s.name} y a los personajes secundarios.
+Detalles: ${fill(s.desc,s)}
+Presentación: ${fill(s.scene,s)}
+La usuaria interpreta a ${db.uname||'la protagonista'}. ${db.udesc}
+Lo ocurrido antes: ${s.memory||'(recién empieza)'}
+Reglas: narra en segunda persona hacia ella. Pon acciones y pensamientos entre *asteriscos* y los diálogos entre «comillas». Nunca decidas lo que ella dice o hace. Respeta la personalidad del personaje, haz avanzar la trama con algo nuevo y no repitas frases. Responde en ${db.len} y deja la escena abierta para que ella actúe.${s.note?'\nIndicación de la autora para esta respuesta (síguela sin mencionarla): '+s.note:''}`;
+  const contents=s.msgs.slice(Math.max(s.done||0,s.msgs.length-40)).map(m=>({role:m.r,parts:[{text:m.t}]}));
+  // La conversación debe empezar y terminar con un turno de la usuaria
+  if(contents[0]?.role!=='user')contents.unshift({role:'user',parts:[{text:'(Empieza la historia)'}]});
+  if(contents.at(-1).role!=='user')contents.push({role:'user',parts:[{text:'(Continúa la escena)'}]});
+  let ok=false;
+  try{s.msgs.push({r:'model',t:await ask(system,contents)});ok=true;delete s.note;save()}
+  catch(e){alert(e.message)}
+  busy=false;$('send').disabled=false;if(cur===s)render();
+  return ok;
+}
+function send(){
+  const t=$('input').value.trim();if(!t||busy)return;
+  if(!db.key)return alert('Primero pon tu clave en Ajustes');
+  cur.msgs.push({r:'user',t});$('input').value='';save();go();
+}
+async function regen(){
+  const s=cur;if(busy||s.msgs.at(-1)?.r!=='model')return;
+  const old=s.msgs.pop();
+  if(!await go()){s.msgs.push(old);save()}else{s.msgs.at(-1).alt=old.t;save()}
+  if(cur===s)render();
+}
+function swap(){const m=cur.msgs.at(-1);if(busy||!m?.alt)return;[m.t,m.alt]=[m.alt,m.t];save();render()}
+function twist(){if(busy)return;const n=prompt('¿Qué quieres que pase ahora? (ej: llega Sam e interrumpe)');if(n?.trim()){cur.note=n.trim();go()}}
+function restart(){if(busy||!confirm('¿Reiniciar la historia desde cero? Se borra el chat y la memoria.'))return;cur.msgs=cur.first?.trim()?[{r:'model',t:fill(cur.first.trim(),cur)}]:[];cur.memory='';cur.done=0;delete cur.note;save();render()}
+async function ideas(){
+  if(busy)return;if(!db.key)return alert('Primero pon tu clave en Ajustes');
+  const s=cur,box=$('ideas');box.textContent='Pensando ideas…';
+  try{
+    const log=s.msgs.slice(-8).map(m=>(m.r==='user'?'Ella: ':'Historia: ')+m.t).join('\n');
+    const t=await ask('Propón 3 respuestas distintas y breves que la protagonista podría dar ahora (una tierna, una desafiante y una que gire la trama). En primera persona, una por línea, sin numerar ni explicar.',[{role:'user',parts:[{text:log||'La historia recién empieza.'}]}]);
+    if(cur!==s)return;box.innerHTML='';
+    t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{$('input').value=x;box.innerHTML=''};box.appendChild(b)});
+  }catch(e){box.innerHTML='';alert(e.message)}
+}
+function undo(){if(!busy&&cur.msgs.length){const m=cur.msgs.pop();if(m.r==='user')$('input').value=m.t;cur.done=Math.min(cur.done||0,cur.msgs.length);save();render()}}
+
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...db,key:''})],{type:'application/json'}));a.download='mis-historias.json';a.click()}
+async function restoreFile(el){
+  try{const d=JSON.parse(await el.files[0].text());if(!Array.isArray(d.stories))throw 0;db=Object.assign({},DEF,d,{key:db.key});save();home()}
+  catch(e){alert('Ese archivo no es una copia válida')}
+  el.value='';
+}
+home();
+</script>
+</body>
+</html>
