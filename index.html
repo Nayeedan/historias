@@ -54,10 +54,10 @@ label{color:var(--ac);font-weight:600}
 select{width:100%;background:#1a1a20;color:#eee;border:1px solid #333;border-radius:10px;padding:10px;font-size:16px}
 #ideas{position:relative;padding:0 12px}
 #ideas button{display:block;width:100%;text-align:left;margin-bottom:6px;border:1px solid var(--ac)}
-#panel{position:absolute;left:0;right:0;bottom:0;z-index:5;max-height:80%;overflow-y:auto;background:#17141b;border-top:1px solid var(--ac);border-radius:20px 20px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 14px)}
-#panel[hidden]{display:none}
+#panel,.sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;max-height:80%;overflow-y:auto;background:#17141b;border-top:1px solid var(--ac);border-radius:20px 20px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 14px)}
+#panel[hidden],.sheet[hidden]{display:none}
 #chips button{margin:0 6px 6px 0;font-size:13px;border:1px solid #ffffff30}
-#panel .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#panel .row,.sheet .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -75,7 +75,7 @@ select{width:100%;background:#1a1a20;color:#eee;border:1px solid #333;border-rad
     <label>Largo de las respuestas</label><select id="len"><option value="1 o 2 párrafos cortos">Cortas</option><option value="2 a 4 párrafos">Medias</option><option value="5 a 7 párrafos con mucho detalle">Largas</option></select>
     <label>Tu nombre en las historias</label><input id="uname">
     <label>Cómo es tu personaje</label><textarea id="udesc" rows="4"></textarea>
-    <label>App (versión 3)</label>
+    <label>App (versión 4)</label>
     <button onclick="update()">⟳ Buscar actualización</button>
     <label>Copia de seguridad</label>
     <button onclick="backup()">Descargar</button> <button onclick="$('restore').click()">Restaurar</button>
@@ -87,6 +87,8 @@ select{width:100%;background:#1a1a20;color:#eee;border:1px solid #333;border-rad
   <header><button onclick="cur?openChat(cur.id):home()">‹</button><h1>Personaje</h1><button class="main" onclick="saveStory()">Guardar</button></header>
   <div class="scroll">
     <label>Nombre del personaje</label><input id="cname">
+    <label>Serie o mundo (si está basada en una)</label><input id="cworld" placeholder="Ej: Supernatural">
+    <label>Si cambias algo de tu personaje a mitad de la historia</label><select id="cmode"><option value="flex">Es un giro: dudan y luego lo aceptan</option><option value="strict">Se resisten hasta ver pruebas</option></select>
     <label>Presentación</label><textarea id="cscene" rows="3" placeholder="Quién es y qué hay entre ustedes"></textarea>
     <label>Escena de apertura</label><textarea id="cfirst" rows="6" placeholder="El primer mensaje de la historia"></textarea>
     <label>Detalles del personaje</label><textarea id="cdesc" rows="8" placeholder="Edad, apariencia, personalidad, forma de hablar, otros personajes. {{user}} = tu nombre"></textarea>
@@ -108,8 +110,12 @@ select{width:100%;background:#1a1a20;color:#eee;border:1px solid #333;border-rad
     <label>Toca para agregar</label><div id="chips"></div>
     <div class="row"><button onclick="closePanel()">Cancelar</button><button onclick="saveRules(false)">Guardar</button><button class="main" onclick="saveRules(true)">Guardar y rehacer última</button></div>
   </div>
+  <div id="copybox" class="sheet" hidden>
+    <textarea id="copytext" rows="10" readonly></textarea>
+    <div class="row"><button onclick="$('copybox').hidden=true">Cerrar</button><button class="main" onclick="doCopy()">Copiar todo</button></div>
+  </div>
   <div id="ideas"></div>
-  <div id="tools"><button class="main" onclick="openPanel()">🎭 Ajustar</button><button onclick="ideas()">💡 Ideas</button><button onclick="go()">⏩ Continuar</button><button onclick="regen()">↻ Otra</button><button onclick="swap()">⇄ Ver anterior</button><button onclick="twist()">🎬 Dirigir</button><button onclick="undo()">⌫ Borrar</button></div>
+  <div id="tools"><button class="main" onclick="openPanel()">🎭 Ajustar</button><button onclick="ideas()">💡 Ideas</button><button onclick="go()">⏩ Continuar</button><button onclick="regen()">↻ Otra</button><button onclick="swap()">⇄ Ver anterior</button><button onclick="twist()">🎬 Dirigir</button><button onclick="copyChat()">📋 Copiar</button><button onclick="undo()">⌫ Borrar</button></div>
   <div id="bar"><textarea id="input" placeholder="Di algo..."></textarea><button class="main" id="send" onclick="send()">➤</button></div>
 </section>
 
@@ -137,14 +143,14 @@ function saveSettings(){['key','model','len','uname','udesc'].forEach(k=>db[k]=$
 function openEdit(s){
   cur=s||null;
   $('cname').value=s?.name||'';$('cdesc').value=s?.desc||'';$('cscene').value=s?.scene||'';
-  $('cfirst').value=s?.first||'';$('cmem').value=s?.memory||'';$('ctags').value=s?.tags||'';$('cimg').value='';
+  $('cfirst').value=s?.first||'';$('cmem').value=s?.memory||'';$('ctags').value=s?.tags||'';$('cworld').value=s?.world||'';$('cmode').value=s?.mode||'flex';$('cimg').value='';
   $('del').hidden=!s;show('edit');
 }
 function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(i.src)};i.onerror=no;i.src=URL.createObjectURL(file)})}
 async function saveStory(){
   const name=$('cname').value.trim();if(!name)return alert('Ponle un nombre al personaje');
   const s=cur||{id:Date.now(),msgs:[],done:0};
-  Object.assign(s,{name,desc:$('cdesc').value,scene:$('cscene').value,first:$('cfirst').value,tags:$('ctags').value,memory:$('cmem').value});
+  Object.assign(s,{name,desc:$('cdesc').value,scene:$('cscene').value,first:$('cfirst').value,tags:$('ctags').value,world:$('cworld').value.trim(),mode:$('cmode').value,memory:$('cmem').value});
   const f=$('cimg').files[0];if(f)s.img=await shrink(f);
   if(!cur){if(s.first.trim())s.msgs.push({r:'model',t:fill(s.first.trim(),s)});db.stories.unshift(s)}
   save();openChat(s.id);
@@ -155,7 +161,7 @@ function openChat(id){
   cur=db.stories.find(s=>s.id===id);$('title').textContent=cur.name;
   $('bg').style.backgroundImage=cur.img?`url(${cur.img})`:'none';
   $('av').style.backgroundImage=$('bg').style.backgroundImage;$('ideas').innerHTML='';
-  $('panel').hidden=true;show('chat');render();
+  $('panel').hidden=true;$('copybox').hidden=true;show('chat');render();
 }
 function render(){
   $('msgs').innerHTML=cur.msgs.map(m=>`<div class="msg ${m.r==='user'?'me':''}">${fmt(m.t)}</div>`).join('')+(busy?'<div class="msg">Escribiendo…</div>':'');
@@ -173,12 +179,12 @@ async function ask(system,contents){
   return t;
 }
 
-// Resume los mensajes antiguos para no olvidar la trama
+// Guarda hechos y relaciones para que la historia evolucione sin olvidar
 async function remember(s){
-  if(s.msgs.length-s.done<40)return;
-  const end=s.msgs.length-20;
-  const text=s.msgs.slice(s.done,end).map(m=>(m.r==='user'?'Usuaria: ':s.name+': ')+m.t).join('\n');
-  try{s.memory=await ask('Actualiza el resumen de una historia de ficción. Conserva hechos, relaciones, lugares, promesas y asuntos pendientes. Máximo 400 palabras. En español.',[{role:'user',parts:[{text:`Resumen anterior:\n${s.memory||'(ninguno)'}\n\nNuevo:\n${text}`}]}]);s.done=end;save()}catch(e){}
+  if(s.msgs.length-s.done<30)return;
+  const end=s.msgs.length-16;
+  const text=s.msgs.slice(s.done,end).map(m=>(m.r==='user'?'Protagonista: ':'Narración: ')+m.t).join('\n');
+  try{s.memory=await ask('Actualiza la ficha de una historia de ficción, en español y máximo 500 palabras, con estas secciones: HECHOS; RELACIONES (cómo está ahora cada vínculo, también entre los otros personajes, y qué cambió); CÓMO HA EVOLUCIONADO cada personaje; PENDIENTES (secretos, promesas, conflictos); AHORA (lugar y situación). No inventes nada.',[{role:'user',parts:[{text:`Ficha anterior:\n${s.memory||'(ninguna)'}\n\nNuevo:\n${text}`}]}]);s.done=end;save()}catch(e){}
 }
 
 async function go(){
@@ -191,7 +197,15 @@ Detalles: ${fill(s.desc,s)}
 Presentación: ${fill(s.scene,s)}
 La usuaria interpreta a ${db.uname||'la protagonista'}. ${db.udesc}
 Lo ocurrido antes: ${s.memory||'(recién empieza)'}
-Reglas: narra en segunda persona hacia ella. Pon acciones y pensamientos entre *asteriscos* y los diálogos entre «comillas». Nunca decidas lo que ella dice o hace. Respeta la personalidad del personaje, haz avanzar la trama con algo nuevo y no repitas frases. Responde en ${db.len} y deja la escena abierta para que ella actúe.${s.note?'\nIndicación de la autora para esta respuesta (síguela sin mencionarla): '+s.note:''}${s.rules?'\nAJUSTES DE LA AUTORA. Tienen prioridad sobre los detalles del personaje y sobre el tono de los mensajes anteriores:\n'+fill(s.rules,s):''}`;
+${s.world?`Basada en: ${s.world}. Usa lo que sabes de la obra original: cada personaje conocido piensa y habla como en ella (humor, miedos, valores, manías) y se relacionan entre sí como allí, hasta que lo vivido en esta historia los cambie. Si las etiquetas o los detalles exageran un rasgo, es solo una parte de la persona, no toda.`:''}
+Cómo escribir:
+- Narra en segunda persona hacia ella. Acciones y pensamientos entre *asteriscos*, diálogos entre «comillas». Lenguaje natural y concreto, sin frases grandilocuentes.
+- Nunca decidas lo que ella dice o hace.
+- Los personajes son personas completas: tienen humor, dudas, cansancio, objetivos propios y vida más allá de ella. Hablan entre ellos, discrepan y bromean. Los secundarios también actúan por su cuenta.
+- Las relaciones cambian poco a poco según lo que pasa. Los celos o la protección aparecen rara vez y solo con motivo; nada de repetir que quieren encerrarla, vigilarla o que es suya.
+- Antes de escribir, revisa tus últimas respuestas y no repitas sus gestos, miradas, amenazas, ideas ni forma de empezar o terminar. Alterna acción, misterio, conversación, humor y calma.
+- Coherencia: ${s.mode==='strict'?'respeta lo establecido; si ella afirma algo que lo contradice, los personajes lo cuestionan y piden pruebas.':'si ella revela algo nuevo sobre sí misma, aunque contradiga lo anterior, es un giro de la trama: reaccionan con sorpresa o dudas y en pocas respuestas lo integran. No la tratan de loca ni lo niegan una y otra vez.'}
+Responde en ${db.len} y deja la escena abierta para que ella actúe.${s.note?'\nIndicación de la autora para esta respuesta (síguela sin mencionarla): '+s.note:''}${s.rules?'\nAJUSTES DE LA AUTORA. Tienen prioridad sobre los detalles del personaje y sobre el tono de los mensajes anteriores:\n'+fill(s.rules,s):''}`;
   const contents=s.msgs.slice(Math.max(s.done||0,s.msgs.length-40)).map(m=>({role:m.r,parts:[{text:m.t}]}));
   // La conversación debe empezar y terminar con un turno de la usuaria
   if(contents[0]?.role!=='user')contents.unshift({role:'user',parts:[{text:'(Empieza la historia)'}]});
@@ -218,6 +232,13 @@ function openPanel(){if(busy)return;$('rules').value=cur.rules||'';$('chips').in
 function closePanel(){$('panel').hidden=true}
 function saveRules(redo){cur.rules=$('rules').value.trim();save();closePanel();if(redo)regen()}
 function update(){location.replace(location.pathname+'?v='+Date.now())}
+async function copyChat(){
+  const n=prompt('¿Cuántos mensajes finales copio? (deja vacío para toda la historia)','');if(n===null)return;
+  const list=parseInt(n)>0?cur.msgs.slice(-parseInt(n)):cur.msgs;
+  const text=list.map(m=>(m.r==='user'?(db.uname||'Yo'):'Historia')+':\n'+m.t).join('\n\n');
+  $('copytext').value=text;$('copybox').hidden=false;
+}
+async function doCopy(){const t=$('copytext');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('copybox').hidden=true}
 function swap(){const m=cur.msgs.at(-1);if(busy||!m?.alt)return;[m.t,m.alt]=[m.alt,m.t];save();render()}
 function twist(){if(busy)return;const n=prompt('¿Qué quieres que pase ahora? (ej: llega Sam e interrumpe)');if(n?.trim()){cur.note=n.trim();go()}}
 function restart(){if(busy||!confirm('¿Reiniciar la historia desde cero? Se borra el chat y la memoria.'))return;cur.msgs=cur.first?.trim()?[{r:'model',t:fill(cur.first.trim(),cur)}]:[];cur.memory='';cur.done=0;delete cur.note;save();render()}
